@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan BMS KAI — Client</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #fff;
+      color: #111827;
+      line-height: 1.6;
+      padding: 48px 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    .cover {
+      text-align: center;
+      padding: 80px 0 60px;
+      border-bottom: 3px solid #00d4ff;
+      margin-bottom: 48px;
+    }
+    .cover h1 {
+      font-size: 2rem;
+      color: #0a0f1e;
+      margin-bottom: 12px;
+    }
+    .cover p {
+      font-size: 1rem;
+      color: #4b5563;
+    }
+    .battery-icon {
+      width: 80px;
+      height: 130px;
+      border: 4px solid #00d4ff;
+      border-radius: 14px;
+      margin: 0 auto 24px;
+      position: relative;
+      overflow: hidden;
+      background: #e0f7ff;
+    }
+    .battery-icon::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 10px;
+      background: #00d4ff;
+      border-radius: 4px 4px 0 0;
+    }
+    .battery-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65%;
+      background: linear-gradient(180deg, #00ff94, #00d4ff);
+      animation: wave 3s linear infinite;
+    }
+    @keyframes wave {
+      0% { opacity: 0.9; }
+      50% { opacity: 1; }
+      100% { opacity: 0.9; }
+    }
+    h2 {
+      font-size: 1.25rem;
+      color: #0a0f1e;
+      margin: 40px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    h3 {
+      font-size: 1rem;
+      color: #111827;
+      margin: 24px 0 8px;
+    }
+    p, li {
+      font-size: 0.95rem;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 16px;
+    }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: 'Consolas', monospace;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .code-block {
+      background: #0a0f1e;
+      color: #e8f4ff;
+      padding: 14px 18px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+      margin: 14px 0;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: #f9fafb;
+      color: #111827;
+    }
+    .note {
+      background: #fff7ed;
+      border-left: 4px solid #f59e0b;
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+    }
+    .tip {
+      background: #ecfeff;
+      border-left: 4px solid #00d4ff;
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+    }
+    .footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    @media print {
+      body { padding: 0; }
+      .container { padding: 0 20px; }
+      .cover { page-break-after: always; }
+      h2 { page-break-after: avoid; }
+      .code-block, table { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER -->
+    <div class="cover">
+      <div class="battery-icon"><div class="battery-fill"></div></div>
+      <h1>Panduan Penggunaan BMS KAI</h1>
+      <p>Battery Management System untuk Baterai Radio Tait W550</p>
+      <p style="margin-top: 8px; font-size: 0.9rem;">ESP32 + INA219 + Dashboard Web</p>
+    </div>
+
+    <!-- PERSIAPAN -->
+    <h2>1. Persiapan</h2>
+    <p>Sebelum memulai, pastikan sudah menyiapkan:</p>
+
+    <h3>A. Hardware</h3>
+    <ul>
+      <li>1 unit <strong>ESP32 Dev Module</strong></li>
+      <li>1 unit <strong>Sensor INA219</strong></li>
+      <li>1 buah <strong>Baterai Lead Acid 12V</strong> (yang digunakan radio Tait)</li>
+      <li>Kabel jumper secukupnya</li>
+      <li>Kabel USB untuk upload firmware</li>
+      <li>Laptop/PC Windows untuk menjalankan server</li>
+    </ul>
+
+    <div class="note">
+      <strong>Catatan penting:</strong> Modul INA219 standar dengan shunt 0.1Ω hanya mampu mengukur arus maksimal sekitar <strong>3.2A</strong>. Jika radio Tait saat transmit membutuhkan arus lebih besar, gunakan modul INA219 dengan shunt resistor lebih kecil atau tambahkan shunt eksternal.
+    </div>
+
+    <h3>B. Software yang Harus Diinstall di Laptop</h3>
+    <ul>
+      <li><strong>Node.js</strong> versi 20 LTS atau lebih baru — <code>https://nodejs.org</code></li>
+      <li><strong>Git</strong> — <code>https://git-scm.com/download/win</code></li>
+      <li><strong>Arduino IDE</strong> — <code>https://www.arduino.cc/en/software</code></li>
+    </ul>
+
+    <h3>C. Library Arduino yang Harus Diinstall</h3>
+    <ol>
+      <li>Buka Arduino IDE → <strong>Sketch → Include Library → Manage Libraries</strong></li>
+      <li>Install library berikut:
+        <ul>
+          <li><code>Adafruit INA219</code></li>
+          <li><code>WebSockets</code> by Markus Sattler</li>
+          <li><code>ArduinoJson</code> by Benoit Blanchon</li>
+          <li><code>WiFi</code> (biasanya sudah built-in untuk board ESP32)</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>D. Tambahkan Board ESP32 di Arduino IDE</h3>
+    <ol>
+      <li>Buka <strong>File → Preferences</strong></li>
+      <li>Di kolom <strong>Additional Board Manager URLs</strong>, masukkan:<br />
+        <code>https://dl.espressif.com/dl/package_esp32_index.json</code>
+      </li>
+      <li>Buka <strong>Tools → Board → Board Manager</strong>, cari <strong>ESP32</strong>, lalu install</li>
+      <li>Pilih board: <strong>Tools → Board → ESP32 Arduino → ESP32 Dev Module</strong></li>
+    </ol>
+
+    <!-- WIRING -->
+    <h2>2. Wiring Hardware</h2>
+    <p>Hubungkan sensor INA219 langsung ke ESP32 seperti tabel berikut:</p>
+
+    <table>
+      <thead>
+        <tr><th>INA219</th><th>ESP32</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>VCC</td><td>3.3V atau 5V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SDA</td><td>GPIO21</td></tr>
+        <tr><td>SCL</td><td>GPIO22</td></tr>
+      </tbody>
+    </table>
+
+    <p>Hubungkan baterai 12V ke input tegangan INA219 sesuai polaritas:</p>
+
+    <table>
+      <thead>
+        <tr><th>Baterai 12V</th><th>INA219</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Positif (+)</td><td>VIN+</td></tr>
+        <tr><td>Negatif (−)</td><td>VIN−</td></tr>
+      </tbody>
+    </table>
+
+    <!-- KONFIGURASI -->
+    <h2>3. Konfigurasi Firmware</h2>
+    <p>Buka file firmware di folder project:</p>
+    <div class="code-block">ARDUINO\esp32_bms\esp32_bms.ino</div>
+
+    <p>Cari dan ubah bagian konfigurasi WiFi dan IP server:</p>
+    <div class="code-block">
+const char* WIFI_SSID     = "NAMA_WIFI_KAMU";<br>
+const char* WIFI_PASSWORD = "PASSWORD_WIFI_KAMU";<br>
+const char* SERVER_HOST   = "192.168.1.100";  // IP laptop/server<br>
+const int   SERVER_PORT   = 3000;<br>
+const char* SERVER_PATH   = "/esp";
+    </div>
+
+    <p>Cara mengetahui IP laptop:</p>
+    <ol>
+      <li>Buka CMD atau PowerShell</li>
+      <li>Ketik: <code>ipconfig</code></li>
+      <li>Cari baris <strong>IPv4 Address</strong> pada adapter WiFi yang aktif</li>
+    </ol>
+
+    <div class="tip">
+      Pastikan laptop/server dan ESP32 terhubung ke <strong>WiFi yang sama</strong>.
+    </div>
+
+    <!-- UPLOAD -->
+    <h2>4. Upload Firmware ke ESP32</h2>
+    <ol>
+      <li>Sambungkan ESP32 ke laptop menggunakan kabel USB</li>
+      <li>Buka file <code>ARDUINO\esp32_bms\esp32_bms.ino</code> di Arduino IDE</li>
+      <li>Pilih <strong>Tools → Board → ESP32 Dev Module</strong></li>
+      <li>Pilih <strong>Tools → Port → COMx</strong> (port ESP32, biasanya tertulis COM3, COM4, dsb)</li>
+      <li>Klik tombol <strong>Upload</strong> (panah ke kanan)</li>
+      <li>Tunggu sampai proses upload selesai</li>
+      <li>Buka <strong>Tools → Serial Monitor</strong>, atur baud rate ke <strong>115200</strong></li>
+    </ol>
+
+    <p>Jika berhasil, di Serial Monitor akan muncul log seperti:</p>
+    <div class="code-block">
+[WiFi] Connected<br>
+[WebSocket] Connected to host<br>
+Sending: {"v":12.45,"i":1.23,"p":15.31,"c":87.5}
+    </div>
+
+    <!-- JALANKAN SERVER -->
+    <h2>5. Jalankan Server di Laptop</h2>
+    <p>Buka PowerShell, masuk ke folder server, lalu install dependensi (hanya pertama kali):</p>
+    <div class="code-block">
+cd "E:\BMS KAI\server"<br>
+npm install
+    </div>
+
+    <p>Build frontend (hanya pertama kali atau setelah ada perubahan tampilan):</p>
+    <div class="code-block">
+cd "E:\BMS KAI\client"<br>
+npm install<br>
+npm run build
+    </div>
+
+    <p>Jalankan server:</p>
+    <div class="code-block">
+cd "E:\BMS KAI\server"<br>
+node index.js
+    </div>
+
+    <p>Jika berhasil, akan muncul:</p>
+    <div class="code-block">BMS Server running on port 3000</div>
+
+    <!-- AKSES DASHBOARD -->
+    <h2>6. Buka Dashboard</h2>
+
+    <h3>A. Dari Laptop</h3>
+    <p>Buka browser, lalu akses:</p>
+    <div class="code-block">http://localhost:3000</div>
+
+    <h3>B. Dari HP / Smartphone</h3>
+    <ol>
+      <li>Pastikan HP terhubung ke <strong>WiFi yang sama</strong> dengan laptop</li>
+      <li>Buka browser di HP</li>
+      <li>Ketik IP laptop dengan port 3000, contoh:<br />
+        <code>http://192.168.1.100:3000</code>
+      </li>
+    </ol>
+
+    <div class="note">
+      Jika HP tidak bisa mengakses, coba matikan sementara <strong>Windows Defender Firewall</strong> untuk jaringan private, atau buka port 3000 di pengaturan firewall.
+    </div>
+
+    <!-- TAMPILAN -->
+    <h2>7. Fitur Dashboard</h2>
+    <ul>
+      <li><strong>Overview</strong> — menampilkan tegangan, arus, daya dalam bentuk gauge meter, kapasitas bateri dalam animasi gelombang, dan alert aktif</li>
+      <li><strong>Grafik</strong> — riwayat tegangan dan arus dalam grafik dengan filter 1 jam, 6 jam, 24 jam, 7 hari</li>
+      <li><strong>Alert</strong> — riwayat alert LOW VOLTAGE, HIGH CURRENT, dan BATTERY CRITICAL</li>
+      <li><strong>Setting</strong> — mengubah threshold alert sesuai kebutuhan</li>
+    </ul>
+
+    <!-- TROUBLESHOOTING -->
+    <h2>8. Troubleshooting</h2>
+
+    <table>
+      <thead>
+        <tr><th>Masalah</th><th>Solusi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ESP32 tidak bisa upload</td>
+          <td>Tekan dan tahan tombol <strong>BOOT</strong> di ESP32 saat proses upload berlangsung</td>
+        </tr>
+        <tr>
+          <td>ESP32 tidak terhubung WiFi</td>
+          <td>Cek SSID dan password di firmware. Pastikan WiFi 2.4 GHz, ESP32 tidak support WiFi 5 GHz murni</td>
+        </tr>
+        <tr>
+          <td>WebSocket tidak connect</td>
+          <td>Cek IP <code>SERVER_HOST</code> di firmware. Pastikan laptop dan ESP32 di jaringan yang sama</td>
+        </tr>
+        <tr>
+          <td>HP tidak bisa buka dashboard</td>
+          <td>Cek firewall Windows. Pastikan server berjalan dan port 3000 terbuka</td>
+        </tr>
+        <tr>
+          <td>Data tegangan/arus tidak akurat</td>
+          <td>Cek wiring INA219. Bandingkan dengan multimeter, lakukan kalibrasi di firmware jika diperlukan</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- CATATAN AKHIR -->
+    <h2>9. Catatan Teknis</h2>
+    <ul>
+      <li>Sistem mengirim data setiap <strong>1 detik</strong> dari ESP32 ke server</li>
+      <li>Data disimpan di database <strong>SQLite</strong> selama 7 hari terakhir</li>
+      <li>Estimasi kapasitas baterai menggunakan metode <strong>OCV + Coulomb Counting</strong></li>
+      <li>Threshold default:
+        <ul>
+          <li>Low Voltage: <strong>11.5 V</strong></li>
+          <li>High Current: <strong>5.0 A</strong></li>
+          <li>Battery Critical: <strong>20%</strong></li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="footer">
+      Dokumen panduan ini dibuat untuk keperluan deployment BMS KAI.<br />
+      Project: BMS-KAIV2 | Dashboard Monitoring Baterai Radio Tait W550
+    </div>
+  </div>
+</body>
+</html>
